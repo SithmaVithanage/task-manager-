@@ -58,19 +58,30 @@ export default function Home() {
   }
 
   // UPDATE: Edit task title
-  async function editTask(task: Task) {
-    const newTitle = prompt("Edit your task:", task.title);
+  
+async function editTask(task: Task) {
+  const newTitle = prompt("Edit your task:", task.title);
 
-    if (!newTitle?.trim()) return;
+  if (!newTitle || !newTitle.trim()) return;
 
-    await fetch(`/api/tasks/${task.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title: newTitle }),
-    });
+  const response = await fetch(`/api/tasks/${task.id}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      title: newTitle.trim(),
+    }),
+  });
 
-    fetchTasks();
+  if (!response.ok) {
+    alert("Failed to update task");
+    return;
   }
+
+  await fetchTasks();
+}
+
 
   // DELETE: Remove a task
   async function deleteTask(id: number) {
